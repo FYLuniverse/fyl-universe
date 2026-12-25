@@ -96,7 +96,7 @@ function getPack(name,len,cb){
  if(cb){state.listeners.add(cb);if(state.progress)cb(state.progress,len)}
  return state.job.finally(()=>state.listeners.delete(cb))
 }
-$('pw').addEventListener('input',()=>{if(location.protocol!=='file:')getPack("media/3ab4d224ffbfcdf4ccc3f3a4.bin",2593605).catch(()=>{})},{once:true});
+$('pw').addEventListener('input',()=>{if(location.protocol!=='file:')getPack("f22-back1.bin",2593605).catch(()=>{})},{once:true});
 async function bytes(n,update,signal){
  function check(){if(signal?.aborted)throw new DOMException('cancel','AbortError')}
  check();
@@ -105,12 +105,9 @@ async function bytes(n,update,signal){
  let raw;
  if(file==='inline')raw=from64($('res-'+old).textContent);
  else {
-  raw=await getPack('media/'+old,size,report);
+  const pack=await getPack(file,packSize,report);
   check();
-  if(!raw){
-   const pack=await getPack(file,packSize,report);
-   if(pack)raw=pack.subarray(offset,offset+size)
-  }
+  raw=pack?pack.subarray(offset,offset+size):await download('media/'+old,size,report)
  }
  check();
  if(!raw||raw.length!==size)throw Error('missing '+n);
@@ -137,7 +134,288 @@ $('entry').onsubmit=async ev=>{
  $('pw').value='';catalog=payload.catalog;films=payload.films;
  const style=document.createElement('style');style.textContent=payload.style;document.head.append(style);
  $('lock').insertAdjacentHTML('afterend',payload.html);$('lock').remove();
- const run=document.createElement('script');run.textContent=payload.script;document.body.append(run)
+ const run=document.createElement('script');run.textContent=payload.script;document.body.append(run);
+;(()=>{
+'use strict';
+const doc=document, main=doc.getElementById('main'),site=doc.getElementById('site')||main;
+if(!main||doc.getElementById('fylCampusStyle'))return;
+const css=doc.createElement('style');css.id='fylCampusStyle';css.textContent=`#campusEntry{box-sizing:border-box;display:flex;position:relative;isolation:isolate;align-items:center;gap:18px;width:100%;min-height:134px;overflow:hidden;margin:0 0 24px;padding:20px 28px 20px clamp(196px,22%,282px);border-radius:23px;background:linear-gradient(120deg,#123b36,#135447 76%,#196752);text-align:left;color:#fff9e6;border:1px solid #6fb59540;cursor:pointer;line-height:1.4;font:inherit;white-space:normal;transition:box-shadow .2s,transform .2s}
+#hero+#campusEntry{margin:20px 0 0}
+#campusEntry .fylScape{display:block;position:absolute;inset:0 auto 0 0;width:max(190px,22%);z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,black 65%,transparent);-webkit-mask-image:linear-gradient(90deg,black 65%,transparent)}
+#campusEntry .fylScape>svg{display:block;width:100%;max-width:none;height:100%;margin:0;position:static}
+#campusEntry .fylText{display:block;min-width:0;flex:1}
+#campusEntry .fylText strong{font:800 clamp(22px,2.25vw,31px)/1.26 system-ui,"PingFang SC",sans-serif;color:#fffced;letter-spacing:.01em}
+#campusEntry .fylText em{display:inline-block;font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.03em;color:#ffdf8e;border:1px solid #ffdf8e8f;border-radius:6px;padding:2px 7px;margin-left:10px;vertical-align:4px}
+#campusEntry .fylText small{display:block;letter-spacing:.02em;color:#d1f0de;margin-top:7px;line-height:1.5;font-size:14px;font-weight:540}
+#campusEntry .fylCTA{display:flex;align-items:center;gap:10px;flex:none;justify-content:center;background:#ffda80;border-radius:14px;color:#17382f;padding:13px 20px;font:750 16px/1.5 system-ui,"PingFang SC",sans-serif}
+#campusEntry .fylCTA svg{width:16px;height:16px;flex:none;fill:currentColor}
+#campusEntry:hover{box-shadow:0 8px 23px #103c3126}
+#campusEntry:hover .fylCTA{background:#ffeaad}
+#campusEntry:focus-visible{outline:3px solid #cea539;outline-offset:3px}
+#fylLoader,#fylCampusFrame{box-sizing:border-box;position:fixed!important;display:block;z-index:2147483646;inset:0;background:#f8f5e8;width:100%!important;height:100vh!important;height:100dvh!important;max-height:none!important;max-width:none!important;border:0;padding:0;margin:0;outline:0;border-radius:0;overscroll-behavior:none}
+#fylCampusFrame{z-index:2147483645}
+#fylLoader{display:grid;place-items:center;text-align:center;overflow:auto;color:#123f37;line-height:1.5;background-color:#f8f5e8;background-image:linear-gradient(#507c6210 1px,transparent 1px),linear-gradient(90deg,#507c6210 1px,transparent 1px);background-size:33px 33px}
+#fylLoader .fylPanel{width:min(86vw,425px);margin:auto;padding:28px 0}
+#fylLoader .fylPanel svg{display:block;width:74px;height:65px;margin:0 auto 20px}
+#fylLoader .fylPanel h2{font-size:clamp(25px,4vw,33px);font-weight:900;letter-spacing:0;line-height:1.35;color:#13493c;margin:6px 0 10px}
+#fylLoader .fylPanel p{font-size:15px;color:#476c5c;margin:0 auto 22px;line-height:1.7}
+#fylLoader .fylPanel progress{display:block;accent-color:#247a5c;height:12px;width:100%;margin:0 auto 26px}
+#fylLoader button{background:#e3e9de;color:#14392f;padding:12px 22px;display:inline-block;border:0;font-weight:700;font-size:15px;border-radius:14px;cursor:pointer}
+#fylLoader .fylRetry{background:#145446;color:white;margin:0 6px 10px 0}
+#fylLoader [hidden]{display:none!important}
+@media(max-width:800px){
+ #campusEntry{padding:16px 17px 16px 151px;gap:12px;min-height:112px;border-radius:19px}
+ #campusEntry .fylScape{width:151px}
+ #campusEntry .fylCTA{font-size:14px;padding:11px 16px}
+ #campusEntry .fylText small{font-size:13px}
+}
+@media(max-width:610px){
+ #campusEntry{padding:15px 13px 15px 95px;min-height:110px;gap:6px}
+ #campusEntry .fylScape{width:105px}
+ #campusEntry .fylText strong{font-size:21px}
+ #campusEntry .fylText small{font-size:12px;letter-spacing:0;margin-top:4px}
+ #campusEntry .fylText small span{display:block}
+ #campusEntry .fylText em{display:none}
+ #campusEntry .fylCTA{font-size:13px;padding:11px 12px;gap:4px;border-radius:11px}
+ #campusEntry .fylCTA svg{width:12px;height:12px}
+ #hero+#campusEntry{margin-top:14px}
+}
+@media(min-width:611px){#campusEntry .fylText small span+span::before{content:"　·　"}}
+@media(max-width:395px){
+ #campusEntry{padding:14px 12px 14px 82px}
+ #campusEntry .fylScape{width:92px}
+ #campusEntry .fylCTA{padding:11px 10px}
+ #campusEntry .fylText strong{font-size:19px}
+}
+@media(max-width:345px){
+ #campusEntry{padding-left:60px;padding-right:8px}
+ #campusEntry .fylScape{width:70px}
+ #campusEntry .fylCTA svg{display:none}
+ #campusEntry .fylText small{font-size:11px}
+}
+`;doc.head.appendChild(css);
+const filename='fyl-campus-14.bin',size=2022954,fingerprint='78a3c4b48c1e0c86c937e40f13b722cc99920f041090f392d360bea096041641';
+let view=null,loaded=null;
+const artwork=`<svg preserveAspectRatio="xMidYMid slice" viewBox="0 75 740 570" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="fylFlag_sky" x2="0" y2="1"><stop stop-color="#103e3b"/><stop offset=".55" stop-color="#1e6358"/><stop offset=".88" stop-color="#86bda0"/><stop offset="1" stop-color="#fec57f"/></linearGradient>
+ <linearGradient id="fylFlag_lit" x2="0" y2="1"><stop stop-color="#f7bb68"/><stop offset="1" stop-color="#ffe8a9"/></linearGradient>
+ <linearGradient id="fylFlag_bld" x2=".18" y2="1"><stop stop-color="#f5dfab"/><stop offset="1" stop-color="#c5916e"/></linearGradient>
+ <pattern id="fylFlag_windows" width="68" height="62" patternUnits="userSpaceOnUse"><path fill="#b88961" d="M10 4h50v45H10z"/><path fill="#2d5044" d="M12 6h46v40H12z"/><path fill="url(#fylFlag_lit)" d="M15 9h40v37H15z"/><path stroke="#38554b" stroke-width="3" d="M36 6v40M12 21h46"/><path stroke="#ffedbe" stroke-width="5" d="M8 49h54"/></pattern>
+ <pattern id="fylFlag_low" width="30" height="32" patternUnits="userSpaceOnUse"><path fill="#f0df98" d="M4 3h10v15H4z"/></pattern>
+ <g id="fylFlag_star"><path fill="#fff8d4" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/></g>
+ <g id="fylFlag_tree"><path stroke="#164038" stroke-width="9" d="M0 0v-92"/><path fill="#195949" d="M-25-39Q-70-50-41-102Q-47-136-10-163Q17-179 34-129Q80-73 34-43Q14-27-25-39"/><path fill="#2c7660" d="M-44-66Q-56-85-41-102Q-47-136-10-163Q6-173 18-156Q-12-154-19-117Q-37-113-44-66"/><path stroke="#163f38" stroke-width="6" stroke-linecap="round" d="M0-26v-70m0 42 21-25m-22 14-22-33"/></g>
+ <g id="fylFlag_bulb"><circle cy="5" r="6" fill="#ffda83"/><circle cy="5" r="13" fill="#ffda83" opacity=".14"/><circle cy="4" r="3" fill="white"/></g>
+ <g id="fylFlag_lamp"><path d="M0-25V-3m0 34v18" stroke="#f6c356" stroke-width="4"/><path fill="#ff7859" d="M-9 0c-23 6-22 29 0 35H9C30 29 32 6 9 0Z"/><ellipse cy="17" rx="13" ry="18" stroke="#ffba73" stroke-width="2"/><path stroke="#ffde91" stroke-width="6" d="M-10 0H10M-10 35H10"/></g>
+ <clipPath id="fylFlag_box"><rect width="740" height="680" rx="55"/></clipPath>
+</defs>
+<g clip-path="url(#fylFlag_box)">
+ <path fill="url(#fylFlag_sky)" d="M0 0h740v680H0z"/>
+ <circle cx="512" cy="284" r="173" fill="#ffe097" opacity=".06"/><circle cx="512" cy="284" r="136" fill="#ffe097" opacity=".11"/><circle cx="512" cy="284" r="106" fill="#fff0be"/>
+ <g fill="#ffe5af" opacity=".76"><circle cx="240" cy="200" r="0.95"/><circle cx="679" cy="343" r="0.95"/><circle cx="151" cy="154" r="1.45"/><circle cx="398" cy="21" r="0.95"/><circle cx="577" cy="183" r="0.95"/><circle cx="297" cy="243" r="0.95"/><circle cx="310" cy="215" r="0.95"/><circle cx="579" cy="165" r="1.45"/><circle cx="700" cy="112" r="1.45"/><circle cx="413" cy="23" r="1.45"/><circle cx="47" cy="91" r="0.95"/><circle cx="497" cy="37" r="0.95"/><circle cx="416" cy="145" r="2.1"/><circle cx="82" cy="214" r="2.1"/><circle cx="181" cy="143" r="2.1"/><circle cx="188" cy="269" r="1.45"/><circle cx="313" cy="312" r="1.45"/><circle cx="57" cy="138" r="2.1"/><circle cx="537" cy="156" r="1.45"/><circle cx="55" cy="268" r="0.95"/><circle cx="199" cy="351" r="1.45"/><circle cx="420" cy="364" r="1.45"/><circle cx="644" cy="8" r="0.95"/><circle cx="733" cy="318" r="0.95"/><circle cx="177" cy="336" r="1.45"/><circle cx="162" cy="292" r="2.1"/><circle cx="297" cy="38" r="2.1"/><circle cx="103" cy="109" r="1.45"/><circle cx="686" cy="125" r="1.45"/><circle cx="654" cy="52" r="1.45"/><circle cx="572" cy="8" r="2.1"/><circle cx="262" cy="240" r="1.45"/><circle cx="712" cy="321" r="1.45"/><circle cx="337" cy="215" r="2.1"/><circle cx="373" cy="96" r="0.95"/><circle cx="339" cy="186" r="1.45"/><circle cx="495" cy="124" r="1.45"/><circle cx="243" cy="79" r="2.1"/><circle cx="479" cy="170" r="2.1"/><circle cx="204" cy="14" r="0.95"/><circle cx="122" cy="292" r="2.1"/><circle cx="700" cy="119" r="1.45"/><circle cx="545" cy="256" r="1.45"/><circle cx="593" cy="255" r="0.95"/><circle cx="353" cy="82" r="1.45"/><circle cx="179" cy="301" r="2.1"/><circle cx="190" cy="290" r="2.1"/><circle cx="230" cy="39" r="1.45"/><circle cx="257" cy="88" r="2.1"/><circle cx="260" cy="30" r="0.95"/><circle cx="656" cy="75" r="2.1"/><circle cx="717" cy="152" r="1.45"/><circle cx="310" cy="301" r="1.45"/><circle cx="694" cy="86" r="0.95"/><circle cx="144" cy="17" r="2.1"/><circle cx="81" cy="127" r="0.95"/><circle cx="641" cy="76" r="0.95"/><circle cx="633" cy="344" r="1.45"/><circle cx="663" cy="277" r="1.45"/><circle cx="704" cy="71" r="2.1"/><circle cx="425" cy="29" r="2.1"/><circle cx="142" cy="258" r="1.45"/><circle cx="196" cy="260" r="1.45"/><circle cx="48" cy="66" r="1.45"/><circle cx="40" cy="154" r="1.45"/><circle cx="502" cy="34" r="0.95"/><circle cx="504" cy="361" r="0.95"/><circle cx="692" cy="62" r="0.95"/><circle cx="299" cy="95" r="0.95"/><circle cx="442" cy="164" r="2.1"/><circle cx="520" cy="298" r="1.45"/><circle cx="578" cy="95" r="1.45"/><circle cx="353" cy="325" r="1.45"/><circle cx="474" cy="89" r="1.45"/><circle cx="325" cy="189" r="2.1"/><circle cx="326" cy="346" r="0.95"/><circle cx="27" cy="191" r="0.95"/><circle cx="732" cy="218" r="2.1"/><circle cx="424" cy="245" r="0.95"/><circle cx="204" cy="208" r="2.1"/><circle cx="565" cy="290" r="2.1"/><circle cx="169" cy="266" r="2.1"/><circle cx="473" cy="140" r="2.1"/></g>
+ <use href="#fylFlag_star" x="115" y="206"/><use href="#fylFlag_star" x="652" y="133"/><use href="#fylFlag_star" x="312" y="81"/><use href="#fylFlag_star" x="395" y="254"/><use href="#fylFlag_star" x="257" y="314"/><use href="#fylFlag_star" x="513" y="116"/>
+ <g opacity=".64" fill="#347666"><path d="M0 348h40v-58h23v44h52v48h130v135H0zM515 376h80v-64h37v-39h47v65h18v-33h52v224H515z"/><path d="M594 451V319h36v-32h38v164zM5 350h103v80H5z" fill="url(#fylFlag_low)"/></g>
+ <path d="M0 440Q64 361 117 409T193 409T245 412L587 421Q636 359 657 384Q703 327 749 376V540H0" fill="#316c50"/>
+ <g transform="translate(31,369)">
+  <path fill="url(#fylFlag_bld)" d="M0 0h680v205H0z"/><path fill="url(#fylFlag_windows)" d="M0 7h680v176H0z"/>
+  <path stroke="#83583f" stroke-width="6" d="M0 55h680M0 117h680M0 179h680"/>
+  <path stroke="#ffdf9a" stroke-width="3.5" d="M0 57h680M0 119h680M0 181h680"/>
+  <path fill="#1b3a36" d="M-14-4 0-20h677l16 16v9H-14z"/><path fill="#9a5e42" d="M240-25h210v228H240z"/>
+  <path fill="#f7d29b" d="M249-25h192v228H249z"/><path fill="#e8b889" d="m242-26 103-74 103 74z"/><path d="m228-17 117-83 117 83" stroke="#193c39" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="345" cy="-30" r="34" fill="#ffedbd" stroke="#815034" stroke-width="6"/>
+  <path stroke="#2d5044" stroke-width="5" stroke-linecap="round" d="M345-51v21l14 9"/><g fill="#624e42"><circle cx="345" cy="-30" r="4"/><circle cx="345" cy="-5" r="2"/><circle cx="345" cy="-55" r="2"/><circle cx="320" cy="-30" r="2"/><circle cx="370" cy="-30" r="2"/></g>
+  <rect x="285" y="20" width="120" height="45" rx="7" fill="#184a40" stroke="#a87150" stroke-width="5"/>
+  <text x="345" y="54" fill="#fff0b2" font-size="35" font-weight="900" letter-spacing="4" text-anchor="middle" font-family="system-ui,sans-serif">615</text>
+  <path fill="#355a4e" d="M280 88h130v110H280z"/><path fill="url(#fylFlag_lit)" d="M290 101h110v93H290z"/><path stroke="#365849" stroke-width="6" d="M345 99v96m-29-95v93m59-93v93m-87-67h111"/>
+  <path fill="#995c3c" d="M260 70h170v13H260z"/><path fill="#204138" d="M251 72h188v7H251zM0 192h680v15H0z"/><path fill="#b9845c" d="M245 192h200l32 27H215z"/><path stroke="#ffdc99" stroke-width="5" d="M244 194h200M230 206h230M215 218h261"/>
+ </g>
+ <path fill="#103e38" d="M0 588h740v93H0z"/>
+ <path fill="#f8bc71" opacity=".48" d="M249 589h251l104 91H142z"/>
+ <use href="#fylFlag_tree" transform="translate(12 591) scale(1.56)"/><use href="#fylFlag_tree" transform="translate(88 615) scale(1.05)"/><use href="#fylFlag_tree" transform="translate(715 606) scale(1.62)"/><use href="#fylFlag_tree" transform="translate(656 607) scale(1.12)"/>
+ <path fill="#103b35" d="M0 555q23-46 66-11q30-56 69-14q24-18 46 13q59-34 82 45q-34 29-78 24L0 680zm740 21q-22-51-66-16q-32-52-60-15q-24-44-59-15q-35-5-54 50l22 25 217 75z"/>
+ <g transform="translate(0 -10)">
+ <path d="M-1 12Q178 151 366 7Q566 141 746 0" stroke="#0e302a" stroke-width="4"/>
+ <use href="#fylFlag_bulb" x="28.9" y="33.2"/><use href="#fylFlag_bulb" x="58.9" y="50.5"/><use href="#fylFlag_bulb" x="119.3" y="73.2"/><use href="#fylFlag_bulb" x="149.7" y="78.7"/><use href="#fylFlag_bulb" x="180.2" y="80.2"/><use href="#fylFlag_bulb" x="210.9" y="77.9"/><use href="#fylFlag_bulb" x="241.7" y="71.6"/><use href="#fylFlag_bulb" x="272.6" y="61.3"/><use href="#fylFlag_bulb" x="303.6" y="47.1"/><use href="#fylFlag_bulb" x="334.7" y="29.0"/><use href="#fylFlag_bulb" x="399.2" y="27.4"/><use href="#fylFlag_bulb" x="432.1" y="44.0"/><use href="#fylFlag_bulb" x="464.8" y="56.8"/><use href="#fylFlag_bulb" x="497.1" y="65.8"/><use href="#fylFlag_bulb" x="529.2" y="70.9"/><use href="#fylFlag_bulb" x="561.0" y="72.2"/><use href="#fylFlag_bulb" x="623.8" y="63.4"/><use href="#fylFlag_bulb" x="654.8" y="53.3"/><use href="#fylFlag_bulb" x="685.4" y="39.4"/><use href="#fylFlag_bulb" x="715.9" y="21.6"/>
+ <use href="#fylFlag_lamp" x="83" y="83"/><use href="#fylFlag_lamp" x="579" y="96"/>
+ </g>
+ <path d="M-20 194C98 367 280 249 196 221C141 200 144 309 334 176" stroke="#fff7bb" stroke-width="3" fill="none" stroke-dasharray="6 12" stroke-linecap="round"/>
+ <g transform="translate(305,104) rotate(-8 65 57)">
+  <path fill="#fff6ce" d="M0 39 156 0 95 116 59 77 23 94 30 58Z"/><path fill="#efc05f" d="M23 94 30 58 156 0 55 69Z"/><path fill="#eba75e" d="m23 94 32-25 9 13Z"/>
+ </g>
+ <path fill="#1b4e42" d="M0 627Q74 552 121 615Q172 560 250 651L277 680H0zM740 611Q662 563 597 616Q538 571 470 680H740z"/>
+ <path stroke="#ffdc89" stroke-width="4" d="M321 616h60m-32 19h66m-127 18h38m72-51h39"/>
+</g>
+</svg>`;
+function install(){
+ if(main.querySelector('#campusEntry'))return;
+ const hero=main.querySelector('#hero'),old=main.querySelector('#loadGame,#game');
+ if(!old&&!hero)return;
+ const entry=doc.createElement('button');entry.type='button';entry.id='campusEntry';
+ entry.setAttribute('aria-label','进入校园一日 3D 游戏，34 章校园故事和 14 幕元旦联欢会');
+ entry.innerHTML='<span class="fylScape">'+artwork+'</span><span class="fylText"><strong>校园一日</strong><em>3D 校园探索</em><small><span>34 章校园故事</span><span>14 幕元旦联欢会</span></small></span><span class="fylCTA">进入游戏<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2a1 1 0 0 1 1.55-.83l9 6a1 1 0 0 1 0 1.66l-9 6A1 1 0 0 1 4 14z"/></svg></span>';
+ entry.onclick=()=>launch(entry);
+ if(hero)hero.after(entry);
+ else{
+  const note=main.querySelector('header.title > p');
+  if(note&&note.textContent.includes('八幕小剧场')){
+   const sub=doc.createElement('p');sub.id='playbillCaption';sub.style.cssText='margin:0 0 14px;font-size:14px;line-height:1.65';
+   sub.textContent='课间十分钟　·　'+note.textContent;
+   note.textContent='3D 校园一日　/　元旦联欢会　/　课间小剧场';
+   old.before(entry,sub)
+  }else old.before(entry)
+ }
+}
+new MutationObserver(install).observe(main,{childList:true});install();
+function silenceSite(v){
+ const old=doc.getElementById('game');
+ v.resume=!!(typeof waitingSong!=='undefined'&&waitingSong)||(!bed.paused&&!bed.ended);
+ if(typeof stopMusic==='function')stopMusic();
+ if(typeof stopClip==='function')stopClip();
+ old?.contentWindow?.silence?.();
+ old?.contentDocument?.querySelectorAll('audio,video').forEach(a=>a.pause());
+ [bed,voiceAudio,gameVox,gameFX,cueAudio].forEach(a=>a.pause())
+}
+bed.addEventListener('play',()=>{if(view){view.resume=true;bed.pause()}});
+function token(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function release(goBack=true){
+ const v=view;if(!v)return;
+ view=null;v.ctrl?.abort();clearTimeout(v.watch);
+ try{v.frame?.contentWindow?.fylClose?.()}catch{}
+ v.frame?.remove();v.overlay.remove();
+ site.inert=v.inert;doc.body.style.overflow=v.overflow;
+ if(v.entry.isConnected)v.entry.focus({preventScroll:true});
+ if(goBack&&history.state?.fylPlaying===v.id){
+  history.back()
+ }
+ if(v.resume&&v.entry.isConnected&&typeof playSong==='function')playSong()
+}
+window.addEventListener('message',e=>{if(view?.frame?.contentWindow&&e.source===view.frame.contentWindow&&e.origin===location.origin&&e.data==='fyl-close-campus')release()});
+window.addEventListener('popstate',e=>{
+ if(view&&e.state?.fylPlaying!==view.id)release(false);
+ if(!view&&e.state?.fylPlaying)history.replaceState(null,'',location.href)
+});
+window.addEventListener('pagehide',()=>{try{view?.frame?.contentWindow?.fylClose?.()}catch{}});
+window.fylCampusClip=async i=>{
+ if(!view?.frame?.isConnected||!loaded||!Number.isInteger(i)||i<0||i>12)throw Error('Voice unavailable');
+ const id='q'+i+'.mp3',voice=loaded.samples[i];
+ if(voice.byteLength!==catalog[id][1])throw Error('Voice version mismatch');
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:voice.subarray(0,12),additionalData:enc.encode(id)},key,voice.subarray(12))
+};
+async function unpack(packed){
+ if(window.DecompressionStream)try{return await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch{}
+ /*MIT License
+
+Copyright (c) 2020 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.*/
+(()=>{var _=function(r){return URL.createObjectURL(new Blob([r],{type:"text/javascript"}))},lr=function(r){return new Worker(r)};try{URL.revokeObjectURL(_(""))}catch{_=function(n){return"data:application/javascript;charset=UTF-8,"+encodeURI(n)},lr=function(n){return new Worker(n,{type:"module"})}}var s=Uint8Array,x=Uint16Array,q=Uint32Array,b=new s([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),rr=new s([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),vr=new s([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),nr=function(r,n){for(var t=new x(31),i=0;i<31;++i)t[i]=n+=1<<r[i-1];for(var a=new q(t[30]),i=1;i<30;++i)for(var h=t[i];h<t[i+1];++h)a[h]=h-t[i]<<5|i;return[t,a]},tr=nr(b,2),er=tr[0],cr=tr[1];er[28]=258,cr[258]=28;var ir=nr(rr,0),pr=ir[0],Cr=ir[1],H=new x(32768);for(o=0;o<32768;++o)w=(o&43690)>>>1|(o&21845)<<1,w=(w&52428)>>>2|(w&13107)<<2,w=(w&61680)>>>4|(w&3855)<<4,H[o]=((w&65280)>>>8|(w&255)<<8)>>>1;var w,o,k=(function(r,n,t){for(var i=r.length,a=0,h=new x(n);a<i;++a)++h[r[a]-1];var y=new x(n);for(a=0;a<n;++a)y[a]=y[a-1]+h[a-1]<<1;var p;if(t){p=new x(1<<n);var e=15-n;for(a=0;a<i;++a)if(r[a])for(var f=a<<4|r[a],v=n-r[a],g=y[r[a]-1]++<<v,z=g|(1<<v)-1;g<=z;++g)p[H[g]>>>e]=f}else for(p=new x(i),a=0;a<i;++a)r[a]&&(p[a]=H[y[r[a]-1]++]>>>15-r[a]);return p}),F=new s(288);for(o=0;o<144;++o)F[o]=8;var o;for(o=144;o<256;++o)F[o]=9;var o;for(o=256;o<280;++o)F[o]=7;var o;for(o=280;o<288;++o)F[o]=8;var o,ar=new s(32);for(o=0;o<32;++o)ar[o]=5;var o;var gr=k(F,9,1);var wr=k(ar,5,1),j=function(r){for(var n=r[0],t=1;t<r.length;++t)r[t]>n&&(n=r[t]);return n},l=function(r,n,t){var i=n/8|0;return(r[i]|r[i+1]<<8)>>(n&7)&t},W=function(r,n){var t=n/8|0;return(r[t]|r[t+1]<<8|r[t+2]<<16)>>(n&7)},yr=function(r){return(r/8|0)+(r&7&&1)},mr=function(r,n,t){(n==null||n<0)&&(n=0),(t==null||t>r.length)&&(t=r.length);var i=new(r instanceof x?x:r instanceof q?q:s)(t-n);return i.set(r.subarray(n,t)),i},xr=function(r,n,t){var i=r.length;if(!i||t&&!t.l&&i<5)return n||new s(0);var a=!n||t,h=!t||t.i;t||(t={}),n||(n=new s(i*3));var y=function(X){var $=n.length;if(X>$){var d=new s(Math.max($*2,X));d.set(n),n=d}},p=t.f||0,e=t.p||0,f=t.b||0,v=t.l,g=t.d,z=t.m,D=t.n,T=i*8;do{if(!v){t.f=p=l(r,e,1);var Z=l(r,e+1,3);if(e+=3,Z)if(Z==1)v=gr,g=wr,z=9,D=5;else if(Z==2){var O=l(r,e,31)+257,L=l(r,e+10,15)+4,Y=O+l(r,e+5,31)+1;e+=14;for(var M=new s(Y),G=new s(19),u=0;u<L;++u)G[vr[u]]=l(r,e+u*3,7);e+=L*3;for(var J=j(G),fr=(1<<J)-1,sr=k(G,J,1),u=0;u<Y;){var K=sr[l(r,e,fr)];e+=K&15;var c=K>>>4;if(c<16)M[u++]=c;else{var A=0,S=0;for(c==16?(S=3+l(r,e,3),e+=2,A=M[u-1]):c==17?(S=3+l(r,e,7),e+=3):c==18&&(S=11+l(r,e,127),e+=7);S--;)M[u++]=A}}var N=M.subarray(0,O),m=M.subarray(O);z=j(N),D=j(m),v=k(N,z,1),g=k(m,D,1)}else throw"invalid block type";else{var c=yr(e)+4,B=r[c-4]|r[c-3]<<8,I=c+B;if(I>i){if(h)throw"unexpected EOF";break}a&&y(f+B),n.set(r.subarray(c,I),f),t.b=f+=B,t.p=e=I*8;continue}if(e>T){if(h)throw"unexpected EOF";break}}a&&y(f+131072);for(var hr=(1<<z)-1,ur=(1<<D)-1,E=e;;E=e){var A=v[W(r,e)&hr],U=A>>>4;if(e+=A&15,e>T){if(h)throw"unexpected EOF";break}if(!A)throw"invalid length/literal";if(U<256)n[f++]=U;else if(U==256){E=e,v=null;break}else{var Q=U-254;if(U>264){var u=U-257,C=b[u];Q=l(r,e,(1<<C)-1)+er[u],e+=C}var P=g[W(r,e)&ur],R=P>>>4;if(!P)throw"invalid distance";e+=P&15;var m=pr[R];if(R>3){var C=rr[R];m+=W(r,e)&(1<<C)-1,e+=C}if(e>T){if(h)throw"unexpected EOF";break}a&&y(f+131072);for(var V=f+Q;f<V;f+=4)n[f]=n[f-m],n[f+1]=n[f+1-m],n[f+2]=n[f+2-m],n[f+3]=n[f+3-m];f=V}}t.l=v,t.p=E,t.b=f,v&&(p=1,t.m=z,t.d=g,t.n=D)}while(!p);return f==n.length?n:mr(n,0,f)};var zr=new s(0);var Ar=function(r){if(r[0]!=31||r[1]!=139||r[2]!=8)throw"invalid gzip data";var n=r[3],t=10;n&4&&(t+=r[10]|(r[11]<<8)+2);for(var i=(n>>3&1)+(n>>4&1);i>0;i-=!r[t++]);return t+(n&2)},Ur=function(r){var n=r.length;return(r[n-4]|r[n-3]<<8|r[n-2]<<16|r[n-1]<<24)>>>0};function or(r,n){return xr(r.subarray(Ar(r),-8),n||new s(Ur(r)))}var Dr=typeof TextDecoder<"u"&&new TextDecoder,Mr=0;try{Dr.decode(zr,{stream:!0}),Mr=1}catch{}window.fylDecompress=or;})();
+/*! Bundled license information:
+
+three/examples/jsm/libs/fflate.module.js:
+  (*!
+  fflate - fast JavaScript compression/decompression
+  <https://101arrowz.github.io/fflate>
+  Licensed under MIT. https://github.com/101arrowz/fflate/blob/master/LICENSE
+  version 0.6.9
+  *)
+*/
+
+ return new TextDecoder().decode(window.fylDecompress(packed))
+}
+async function readGame(v){
+ v.ctrl=new AbortController();
+ const timer=()=>{clearTimeout(v.watch);v.watch=setTimeout(()=>v.ctrl.abort(),30000)};
+ const file=new URL('./'+filename,location.href);
+ if(v.tries>1)file.searchParams.set('v',fingerprint.slice(0,9));
+ timer();
+ const response=await fetch(file,{signal:v.ctrl.signal,cache:v.tries>1?'reload':'default',mode:'same-origin'});
+ if(!response.ok)throw Error(response.status===404?'missing':'network');
+ const data=new Uint8Array(size);
+ if(response.body&&response.body.getReader){
+  let r=response.body.getReader(),n=0;
+  for(;;){
+   const {done,value}=await r.read();if(done)break;
+   n+=value.length;if(n>size)throw Error('corrupt');
+   timer();data.set(value,n-value.length);
+   v.bar.value=Math.round(n/size*93);
+   v.note.textContent='正在载入校园　'+Math.round(n/size*100)+'%';
+  }
+  if(n!==size)throw Error('corrupt')
+ }else{
+  const all=await response.arrayBuffer();if(all.byteLength!==size)throw Error('corrupt');data.set(new Uint8Array(all))
+ }
+ clearTimeout(v.watch);
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!==fingerprint)throw Error('corrupt');
+ const samples=[],sizes=new DataView(data.buffer);
+ let cursor=13*4;
+ for(let i=0;i<13;i++){
+  const len=sizes.getUint32(i*4);samples.push(data.slice(cursor,cursor+len));cursor+=len
+ }
+ v.note.textContent='正在准备教学楼和舞台灯光…';v.bar.value=96;
+ const html=await unpack(data.subarray(cursor));
+ if(!html.includes('id="festival"')||!html.includes('fyl-close-campus'))throw Error('corrupt');
+ return {samples,html}
+}
+function showError(v,err){
+ if(v!==view)return;
+ clearTimeout(v.watch);v.ctrl?.abort();v.frame?.remove();v.frame=null;v.busy=false;
+ v.title.textContent='游戏暂时没能打开';
+ const messages={missing:'未找到 '+filename+'。请确认游戏文件和首页放在同一层，再试一次。',corrupt:'游戏文件不完整或版本不匹配，请刷新后重试。',webgl:'浏览器没能启动 3D 画面。请尝试新版 Safari 或 Chrome，并检查硬件加速。'};
+ v.note.textContent=messages[err.message]||'请检查网络连接，稍后再试。可以先返回主站浏览其他内容。';
+ v.bar.hidden=true;v.retry.hidden=false;v.retry.focus();
+}
+async function enter(v){
+ if(v!==view||v.busy)return;
+ v.tries++;v.busy=true;v.title.textContent='校园一日';v.note.textContent=loaded?'正在打开教学楼…':'正在载入校园…';
+ v.retry.hidden=true;v.bar.hidden=false;v.bar.value=0;v.cancel.focus();
+ try{
+  const data=loaded||await readGame(v);
+  if(view!==v)return;
+  loaded=data;
+  const frame=v.frame=doc.createElement('iframe');
+  frame.id='fylCampusFrame';frame.title='校园一日 · 3D 校园探索';frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
+  frame.onload=()=>{
+   if(view!==v||v.frame!==frame)return;
+   const inside=frame.contentDocument;
+   if(!inside?.getElementById('go'))return;
+   clearTimeout(v.watch);
+   if(inside.getElementById('loading')||typeof frame.contentWindow.fylClose!=='function'){showError(v,new Error('webgl'));return}
+   v.bar.value=100;v.overlay.remove();frame.focus();frame.contentWindow.focus()
+  };
+  v.watch=setTimeout(()=>{if(frame===v.frame&&v.overlay.isConnected)showError(v,new Error('webgl'))},30000);
+  frame.srcdoc=data.html;doc.body.append(frame)
+ }catch(e){showError(v,e)}
+}
+function launch(entry){
+ if(view||doc.getElementById('intro'))return;
+ const overlay=doc.createElement('div');overlay.id='fylLoader';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','fylLoadTitle');
+ overlay.innerHTML='<div class="fylPanel"><svg viewBox="0 0 75 64" aria-hidden="true"><path fill="#187258" d="M2 27 70 4 47 61 31 43 20 52 20 36Z"/><path fill="#ffc556" d="M2 27 70 4 20 36ZM31 43 70 4 39 51Z"/></svg><h2 id="fylLoadTitle">校园一日</h2><p role="status"></p><progress max="100" value="0" aria-label="游戏加载进度"></progress><button type="button" class="fylRetry" hidden>重新载入</button><button type="button" class="fylCancel">返回主站</button></div>';
+ const v=view={entry,overlay,id:token(),tries:0,inert:site.inert,overflow:doc.body.style.overflow,title:overlay.querySelector('h2'),note:overlay.querySelector('p'),bar:overlay.querySelector('progress'),cancel:overlay.querySelector('.fylCancel'),retry:overlay.querySelector('.fylRetry')};
+ try{history.pushState({fylPlaying:v.id},'',location.href)}catch{}
+ silenceSite(v);site.inert=true;doc.body.style.overflow='hidden';doc.body.appendChild(overlay);
+ v.cancel.onclick=()=>release();v.retry.onclick=()=>enter(v);
+ overlay.onkeydown=e=>{if(e.key==='Escape')release()};
+ enter(v)
+}
+})();
+
 };
 $('enter').disabled=false;
 </script></body></html>
