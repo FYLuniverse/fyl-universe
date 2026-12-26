@@ -1,0 +1,173 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>冯友亮宇宙 · FYL UNIVERSE · 校园一周 2.10.0 · Joy-Con</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071811;color:#f7f9ef;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;border:none;background:none}button:disabled{opacity:.56}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dbac33;outline-offset:3px}[hidden]{display:none!important}svg{vertical-align:middle}h1,h2,h3,p{margin:0}
+#lock{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:radial-gradient(ellipse at 76% 70%,#28554866,transparent 60%),linear-gradient(110deg,#06100e,#0a2821);padding:5vh 7vw 4vh}
+#lock header,#lock footer{display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:1}
+#lock header{font:700 14px system-ui;letter-spacing:.14em}#lock header small,#lock footer{font-size:12px;letter-spacing:.1em;color:#b5cec5;font-weight:400}
+#lock form{position:relative;width:43vw;z-index:1;padding:7vh 0 4vh}
+#lock h1{font-size:clamp(52px,7.3vw,136px);line-height:1.15;font-weight:900;letter-spacing:-.065em;margin:20px 0}
+#lock p{color:#cddad1;letter-spacing:.08em;font-size:clamp(14px,1.32vw,22px)}
+#lock label{display:block;margin:48px 0 9px;font-size:14px;color:#e1eee1}
+#lock .box{display:flex;width:min(410px,100%);border:1px solid #adc4be59;border-radius:18px;background:#ffffff10;backdrop-filter:blur(20px);padding:6px;align-items:center}
+#lock input{width:0;flex:1;background:none;border:none;color:white;padding:10px;outline:0}#lock .box:focus-within{border-color:#ebdc8e}
+#lock input::placeholder{color:#afc4bc}
+#lock button{padding:12px 19px;white-space:nowrap;background:#fbd877;color:#09221b;border-radius:13px;font-weight:700;font-size:15px}#lock #status{height:2.7em;display:block;color:#f7d37d;padding-top:8px;font-size:13px}
+#sky{position:absolute;z-index:-1;left:0;right:0;top:0;bottom:0;width:100%;height:100%;pointer-events:none}
+#globe{width:41vw;height:41vw;position:absolute;top:49%;right:5%;transform:translateY(-50%);z-index:0;pointer-events:none}
+#ball{position:absolute;left:7%;right:7%;top:7%;bottom:7%;border-radius:50%;background:radial-gradient(circle at 32% 21%,#e6ffdd 0,#8ae5bd 5%,#3ba28e 20%,#126054 36%,#042722 58%,#001411 74%);box-shadow:inset 6px 8px 24px #aaffd977,inset -9px -6px 29px #74b69c55,0 0 90px #35d5a939;overflow:hidden}
+#ball:after{content:"";position:absolute;left:-6%;right:-6%;top:-6%;bottom:-6%;background:repeating-radial-gradient(circle at 33% 25%,#caffdf33 0 1px,transparent 2px 7px);transform:rotate(7deg)}
+#globe svg{position:absolute;width:155%;top:0;left:-28%;height:100%;overflow:visible}
+#globe em{font:bold 7vw Georgia;color:#ffe49c;position:absolute;left:41%;top:31%;transform:rotate(-12deg);text-shadow:0 6px 14px #021b1799}
+#globe b{font-size:4vw;color:#ffde80;position:absolute;top:11%;right:10%;animation:star 3s infinite}
+@keyframes star{50%{transform:rotate(45deg) scale(.7)}}
+@media(max-width:740px){#lock{padding:26px 6vw 20px}#lock header{font-size:11px}#lock form{margin-top:36vh;width:100%;padding:16px 0}#lock h1{font-size:clamp(46px,12.6vw,80px);margin:11px 0}#lock label{margin:25px 0 8px}#globe{width:min(68vw,37vh);height:min(68vw,37vh);top:26%;right:50%;transform:translate(50%,-50%)}#globe em{font-size:5.9vh}#globe b{font-size:4vh}#lock footer,#lock header small{font-size:10px;letter-spacing:.02em}}
+#lock .box{width:min(440px,100%)}
+#lock .box input{min-width:0;font-size:16px}
+#lock .box button{min-height:46px}
+#lock .box button:active{transform:scale(.98)}
+#lock .box button:disabled{opacity:1;background:#ead9a4;cursor:progress}
+#lock .fylChoice label{cursor:pointer;display:inline-flex;gap:10px;align-items:center;margin:15px 0 11px;min-height:27px;color:#e5f1e9;font-size:14px}
+#lock .fylChoice small{font-weight:400;margin-left:10px;font-size:12px;color:#b4cfc3;white-space:nowrap}
+#lock #fast{appearance:auto;flex:0 0 17px;height:17px;padding:0;cursor:pointer;margin:0;accent-color:#ffdd82;border:0}
+#lock #fast:focus-visible{outline:2px solid #ffdf7e;outline-offset:3px}
+#lock .fylInfo{width:min(440px,100%);min-height:40px}
+#fylMeter{height:3px;border-radius:3px;overflow:hidden;background:#daefe72b;margin:4px 0 2px}
+#fylFill{width:0;height:100%;background:#88e6c3;border-radius:3px;transition:width .16s ease}
+.fylLine{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#lock #status{display:inline-block;height:auto;padding:4px 0;font-size:13px;letter-spacing:.015em;color:#b8d2c8}
+#lock .fylInfo[data-state=error] #status{color:#ffcf91}
+#lock #netAgain{flex:none;align-self:baseline;background:transparent;color:#ffdf8d;padding:5px 0;font-size:13px;border-radius:2px;text-decoration:underline;text-underline-offset:3px}
+#lock #netAgain:focus{outline-offset:2px}
+#lock form{padding-block:3.6vh 1.8vh}
+#lock label[for=pw]{margin-top:36px}
+#lock footer{flex-wrap:wrap}
+@media(max-width:740px){
+ #lock{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ #lock form{padding-block:8px;margin-top:min(34svh,72vw)}
+ #lock form,#lock .box,#lock .fylInfo{max-width:490px;align-self:center}
+ #lock label[for=pw]{margin-top:24px}
+ #lock #globe{top:min(26%,calc(47vw + 36px))}
+ #lock #globe em{font-size:min(5.9vh,11vw)}
+}
+@media(max-width:385px){#lock button#enter{font-size:14px;padding-inline:13px}
+ #lock .fylChoice small{font-size:11px;margin-left:6px}#lock footer{gap:3px}
+ #lock h1{font-size:clamp(35px,12vw,47px)}
+}
+@media(max-height:670px) and (max-width:740px){
+ #lock form{margin-top:30vh;padding:4px 0}
+ #lock label[for=pw]{margin-top:13px}
+ #lock #globe{width:31vh;height:31vh;top:23%}
+ #lock .fylChoice label{margin:9px 0 4px}#lock h1{margin:6px 0}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #lock{padding:8px 4vw}
+ #lock form{width:min(55vw,420px);margin:0;align-self:flex-start;max-width:unset;padding:4px 0}
+ #lock .fylChoice label{margin:5px 0 1px}#lock .fylInfo{min-height:25px}
+ #lock #globe{width:min(32vw,66vh);height:min(32vw,66vh);top:50%;right:6%;transform:translateY(-50%)}
+ #lock h1{font-size:min(6.8vw,12vh);margin:3px 0}
+ #lock label[for=pw]{margin:7px 0 2px}
+ #lock .box{padding:3px}#lock .box button{padding-block:8px;min-height:40px}
+ #lock #globe em{font-size:6vw}
+}
+@media(prefers-reduced-motion:reduce){#lock #globe b{animation:none}#fylFill{transition:none}}
+</style><script id="bootCheck">
+(function(){
+  function notice(){
+    if(window.fylBooted)return;
+    var msg=document.getElementById('status'),again=document.getElementById('netAgain');
+    if(!msg||!again)return;
+    msg.textContent='页面下载停滞，请换用热点或重试。';
+    again.hidden=false;
+    again.textContent='刷新页面';
+    again.onclick=function(){location.reload()};
+  }
+  setTimeout(notice,12000);
+  document.addEventListener('DOMContentLoaded',notice,{once:true});
+  document.addEventListener('submit',function(e){if(!window.fylBooted)e.preventDefault()},true)
+})();
+</script></head>
+<body>
+<section id="lock">
+<canvas id="sky"></canvas>
+<header><span><svg width="42" height="32" viewBox="0 0 44 34"><circle cx="19" cy="17" r="12" fill="#91edcb"/><ellipse cx="19" cy="17" rx="19" ry="5" fill="none" stroke="#fada79" stroke-width="2" transform="rotate(-26 19 17)"/></svg> FYL UNIVERSE</span><small>私人放映室　/　2.10.0</small></header>
+<div id="globe"><div id="ball"></div><em>♫</em><svg viewBox="0 0 640 420"><g transform="rotate(-21 320 210)" fill="none" stroke="#ffe297"><path stroke-width="2" d="M169 159 C-135 201 51 285 320 285 S775 201 471 159"/><path opacity=".55" d="M146 145 C-137 189 19 302 320 302 S777 189 492 145"/><circle cx="482" cy="288" r="10" fill="#ffda78"/><circle cx="84" cy="258" r="5" fill="#edf8dc"/></g></svg><b>✦</b></div>
+<form id="entry"><small style="color:#fada79;letter-spacing:.24em">校园音乐计划　/　2027</small><h1>冯友亮宇宙</h1><p>今天明天都一样，校园处处有回响。</p>
+<label for="pw">访问密码</label><div class="box"><input id="pw" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入密码"><button type="submit" disabled id="enter">进入宇宙　→</button></div>
+<div class="fylChoice"><label for="fast"><input type="checkbox" id="fast"><span>直接进首页<small>跳过片头，音乐可手动播放</small></span></label></div>
+<div class="fylInfo" id="fylInfo" data-state="idle">
+  <div id="fylMeter" hidden><div id="fylFill"></div></div>
+  <div class="fylLine"><span id="status" role="status" aria-live="polite">正在接收页面，可先输入密码</span><button id="netAgain" type="button" hidden>重新连接</button></div>
+</div><noscript>请在浏览器中允许 JavaScript 并刷新页面。</noscript>
+</form>
+<footer><span>杨淏喆　·　元旦纪念版</span><span id="fylMode">进入后自动播放伴奏　♪</span></footer></section>
+<script>const $=id=>document.getElementById(id);try{const sky=$("sky"),ctx=sky.getContext("2d");sky.width=1600;sky.height=1e3;for(let i=0;i<460;i++){ctx.fillStyle="rgba(249,242,198,"+Math.random()*.52+")";ctx.beginPath();ctx.arc(Math.random()*1600,Math.random()*1e3,Math.random()*1.9,0,7);ctx.fill()}}catch{}let key,bed=new Audio,urls=Object.create(null),promises=Object.create(null),catalog,films;const cueAudio=new Audio,voiceAudio=new Audio,gameVox=new Audio,gameFX=new Audio;const enc=new TextEncoder;const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const delay=t=>new Promise(r=>setTimeout(r,t));const silenceUrl="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==";function prime(audio){audio.src=silenceUrl;audio.play().catch(()=>{})}const fylFiles={"site":{"file":"fyl-site-3d6cdee958.bin","len":119570,"hash":"3d6cdee958d81254f14ace76e52bdb24ff4d9ab59f39ba00edecca1fd92c1368"},"bell":{"file":"fyl-bell-6e5395ba66.bin","len":114792,"hash":"6e5395ba660a772fbdf79701f57210254cb7f7bda4f84caac1c8978f8fccea29"},"cover":{"file":"fyl-cover-6960c1ca06.bin","len":140929,"hash":"6960c1ca06657ab55d3253eb998bf47420b34d61324addb82081e4670c9d57ad"},"theatre":{"file":"fyl-theatre-b46bdc131e.bin","len":204277,"hash":"b46bdc131e45fc7008087690c23c2120f9b6d1709bb48dfef06af87f4a707401"},"campus":{"file":"fyl-campus-856db995fe.bin","len":2375394,"hash":"856db995febab254c320223ece8049694fa7861fdbce3a2ad26dbf59a2d82f81"},"music":{"file":"media/3ab4d224ffbfcdf4ccc3f3a4.bin","len":2593605,"hash":"3ab4d224ffbfcdf4ccc3f3a4fe423dcaa3e5f94d8ca0705ccc1ed22bb8d1e946"},"voices":{"file":"fyl-voices-8b1af85d13.bin","len":1688160,"hash":"8b1af85d13161f14c6d7b0841f092f82e7372cb8ec9b8b7751a25fe5ce605d96"},"previews":{"file":"fyl-previews-6edb996e16.bin","len":299802,"hash":"6edb996e16bdcef5388ca87f9d0aea1d9e6b88bbf8904261cb3983f13189e073"},"home":{"file":"fyl-home-532361cb27.bin","len":17745,"hash":"532361cb27c0a0b0d9b6d2cd1764e1cc727e3bbe3bf70247766d8e097343946e"}};const fylRequests=new Map,fylMemory=new Map,fylPartial=new Map;const fylAbort=()=>new DOMException("cancel","AbortError");const fylBucket="fyl-universe-assets-v1";async function fylCache(){if(!window.isSecureContext||!window.caches)return Promise.resolve(null);return Promise.race([caches.open(fylBucket).catch(()=>null),delay(350).then(()=>null)])}async function fylMatch(name,b){const ref=fylFiles[name];if(!ref||!b||b.byteLength!==ref.len)return false;const digest=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("").startsWith(ref.hash)}async function fylFetch(name,job){const{file,len,offset=0,whole}=fylFiles[name],urlBase=new URL(file,location.href).href,target=whole?urlBase+"?part="+offset+"-"+len:urlBase,end=offset+len-1,total=whole?fylFiles[whole].len:len;let forceFull=false;const essential=name==="site"||name==="home",attempts=essential?4:2;function check(){if(job.stop)throw fylAbort()}const cache=await fylCache().catch(()=>null);if(cache)try{const buf=await Promise.race([cache.match(target).then(r=>r?.arrayBuffer()),delay(450)]);if(buf&&await fylMatch(name,buf)){check();job.tell(len,"cache");return new Uint8Array(buf)}}catch{}check();const prev=fylPartial.get(name),dst=prev?.dst||new Uint8Array(len);let got=prev?.got||0,err;for(let attempt=0;attempt<attempts;attempt++){let arm2=function(){clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),essential?[8e3,11500,16e3,22e3][attempt]:18500)};var arm=arm2;if(essential&&navigator.onLine===false){job.tell(got,"offline");await new Promise(resolve=>{const resume=()=>{window.removeEventListener("online",resume);job.wake=null;resolve()};job.wake=resume;window.addEventListener("online",resume);if(navigator.onLine)resume()})}check();const ctrl=job.ctrl=new AbortController;let timer;try{let append2=function(chunk){check();if(got+chunk.length>len){got=0;throw Error("corrupt")}dst.set(chunk,got);got+=chunk.length;job.tell(got,"load");arm2()};var append=append2;job.tell(got,attempt?"retry":"load");arm2();const url=name==="music"&&attempt&&err?.message==="missing"?"f22-back1.bin":urlBase;const r=await fetch(url,{signal:ctrl.signal,priority:essential||name==="campus"||name==="music"?"high":"auto",cache:attempt?"reload":"default",headers:whole?forceFull?{}:{Range:"bytes="+(offset+got)+"-"+end}:got?{Range:"bytes="+got+"-"}:{}});if(r.status===404)throw Error("missing");if(r.status===206){const range=r.headers.get("content-range")||"";if(range!=="bytes "+(offset+got)+"-"+end+"/"+total){got=0;forceFull=true;throw Error("corrupt")}}else if(r.status===200){got=0;if(whole){const full=new Uint8Array(await r.arrayBuffer());check();if(!await fylMatch(whole,full))throw Error("corrupt");const b=full.slice(offset,end+1);if(!await fylMatch(name,b))throw Error("corrupt");check();fylMemory.set(whole,full);fylPartial.delete(name);job.tell(len,"load");if(cache)cache.put(target,new Response(b)).catch(()=>{});return b}}else{if(r.status===416){got=0;forceFull=true}throw Error("network")}if(r.body?.getReader){const rd=r.body.getReader();while(true){const{done,value}=await rd.read();if(done)break;append2(value)}}else append2(new Uint8Array(await r.arrayBuffer()));clearTimeout(timer);check();if(got!==len)throw Error("network");if(!await fylMatch(name,dst)){got=0;throw Error("corrupt")}check();if(cache)cache.put(target,new Response(dst,{headers:{"Content-Type":"application/octet-stream"}})).catch(()=>{});fylPartial.delete(name);return dst}catch(e){err=e;clearTimeout(timer);ctrl.abort();if(job.stop||e.message==="missing"&&name!=="music"&&(!essential||attempt>0))break;if(got===len){if(await fylMatch(name,dst)){fylPartial.delete(name);return dst}got=0}if(attempt+1<attempts){job.tell(got,"retry");await delay([380,900,1800][attempt])}}finally{clearTimeout(timer)}}if(got>0&&got<len)fylPartial.set(name,{dst,got});else fylPartial.delete(name);check();throw err}let fylSiteDelay=0;function fylLoad(name,cb){const info=fylFiles[name];if(info.whole&&fylMemory.has(info.whole)){cb?.(info.len,"cache");return Promise.resolve(fylMemory.get(info.whole).subarray(info.offset,info.offset+info.len))}if(fylMemory.has(name)){cb?.(fylFiles[name].len,"cache");return Promise.resolve(fylMemory.get(name))}let j=fylRequests.get(name);if(!j){j={received:0,kind:"load",subs:new Set,tell(n,how){this.received=n;this.kind=how;for(const f of this.subs)try{f(n,how)}catch{}}};fylRequests.set(name,j);j.p=fylFetch(name,j).then(b=>{if(j.stop)throw fylAbort();if(name!=="campus"&&!name.startsWith("photo:"))fylMemory.set(name,b);return b}).finally(()=>{if(fylRequests.get(name)===j)fylRequests.delete(name)})}if(cb){j.subs.add(cb);cb(j.received,j.kind)}return j.p.finally(()=>j.subs.delete(cb))}function fylStop(name){const j=fylRequests.get(name);if(!j)return;j.stop=true;j.wake?.();j.ctrl?.abort();fylRequests.delete(name)}async function unpack(packed){if(window.DecompressionStream)try{return await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}catch{}/*! MIT License
+
+Copyright (c) 2020 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.*/(()=>{var _=function(r){return URL.createObjectURL(new Blob([r],{type:"text/javascript"}))},lr=function(r){return new Worker(r)};try{URL.revokeObjectURL(_(""))}catch{_=function(n){return"data:application/javascript;charset=UTF-8,"+encodeURI(n)},lr=function(n){return new Worker(n,{type:"module"})}}var s=Uint8Array,x=Uint16Array,q=Uint32Array,b=new s([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),rr=new s([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),vr=new s([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),nr=function(r,n){for(var t=new x(31),i=0;i<31;++i)t[i]=n+=1<<r[i-1];for(var a=new q(t[30]),i=1;i<30;++i)for(var h=t[i];h<t[i+1];++h)a[h]=h-t[i]<<5|i;return[t,a]},tr=nr(b,2),er=tr[0],cr=tr[1];er[28]=258,cr[258]=28;var ir=nr(rr,0),pr=ir[0],Cr=ir[1],H=new x(32768);for(o=0;o<32768;++o)w=(o&43690)>>>1|(o&21845)<<1,w=(w&52428)>>>2|(w&13107)<<2,w=(w&61680)>>>4|(w&3855)<<4,H[o]=((w&65280)>>>8|(w&255)<<8)>>>1;var w,o,k=(function(r,n,t){for(var i=r.length,a=0,h=new x(n);a<i;++a)++h[r[a]-1];var y=new x(n);for(a=0;a<n;++a)y[a]=y[a-1]+h[a-1]<<1;var p;if(t){p=new x(1<<n);var e=15-n;for(a=0;a<i;++a)if(r[a])for(var f=a<<4|r[a],v=n-r[a],g=y[r[a]-1]++<<v,z=g|(1<<v)-1;g<=z;++g)p[H[g]>>>e]=f}else for(p=new x(i),a=0;a<i;++a)r[a]&&(p[a]=H[y[r[a]-1]++]>>>15-r[a]);return p}),F=new s(288);for(o=0;o<144;++o)F[o]=8;var o;for(o=144;o<256;++o)F[o]=9;var o;for(o=256;o<280;++o)F[o]=7;var o;for(o=280;o<288;++o)F[o]=8;var o,ar=new s(32);for(o=0;o<32;++o)ar[o]=5;var o;var gr=k(F,9,1);var wr=k(ar,5,1),j=function(r){for(var n=r[0],t=1;t<r.length;++t)r[t]>n&&(n=r[t]);return n},l=function(r,n,t){var i=n/8|0;return(r[i]|r[i+1]<<8)>>(n&7)&t},W=function(r,n){var t=n/8|0;return(r[t]|r[t+1]<<8|r[t+2]<<16)>>(n&7)},yr=function(r){return(r/8|0)+(r&7&&1)},mr=function(r,n,t){(n==null||n<0)&&(n=0),(t==null||t>r.length)&&(t=r.length);var i=new(r instanceof x?x:r instanceof q?q:s)(t-n);return i.set(r.subarray(n,t)),i},xr=function(r,n,t){var i=r.length;if(!i||t&&!t.l&&i<5)return n||new s(0);var a=!n||t,h=!t||t.i;t||(t={}),n||(n=new s(i*3));var y=function(X){var $2=n.length;if(X>$2){var d=new s(Math.max($2*2,X));d.set(n),n=d}},p=t.f||0,e=t.p||0,f=t.b||0,v=t.l,g=t.d,z=t.m,D=t.n,T=i*8;do{if(!v){t.f=p=l(r,e,1);var Z=l(r,e+1,3);if(e+=3,Z)if(Z==1)v=gr,g=wr,z=9,D=5;else if(Z==2){var O=l(r,e,31)+257,L=l(r,e+10,15)+4,Y=O+l(r,e+5,31)+1;e+=14;for(var M=new s(Y),G=new s(19),u=0;u<L;++u)G[vr[u]]=l(r,e+u*3,7);e+=L*3;for(var J=j(G),fr=(1<<J)-1,sr=k(G,J,1),u=0;u<Y;){var K=sr[l(r,e,fr)];e+=K&15;var c=K>>>4;if(c<16)M[u++]=c;else{var A=0,S=0;for(c==16?(S=3+l(r,e,3),e+=2,A=M[u-1]):c==17?(S=3+l(r,e,7),e+=3):c==18&&(S=11+l(r,e,127),e+=7);S--;)M[u++]=A}}var N=M.subarray(0,O),m=M.subarray(O);z=j(N),D=j(m),v=k(N,z,1),g=k(m,D,1)}else throw"invalid block type";else{var c=yr(e)+4,B=r[c-4]|r[c-3]<<8,I=c+B;if(I>i){if(h)throw"unexpected EOF";break}a&&y(f+B),n.set(r.subarray(c,I),f),t.b=f+=B,t.p=e=I*8;continue}if(e>T){if(h)throw"unexpected EOF";break}}a&&y(f+131072);for(var hr=(1<<z)-1,ur=(1<<D)-1,E=e;;E=e){var A=v[W(r,e)&hr],U=A>>>4;if(e+=A&15,e>T){if(h)throw"unexpected EOF";break}if(!A)throw"invalid length/literal";if(U<256)n[f++]=U;else if(U==256){E=e,v=null;break}else{var Q=U-254;if(U>264){var u=U-257,C=b[u];Q=l(r,e,(1<<C)-1)+er[u],e+=C}var P=g[W(r,e)&ur],R=P>>>4;if(!P)throw"invalid distance";e+=P&15;var m=pr[R];if(R>3){var C=rr[R];m+=W(r,e)&(1<<C)-1,e+=C}if(e>T){if(h)throw"unexpected EOF";break}a&&y(f+131072);for(var V=f+Q;f<V;f+=4)n[f]=n[f-m],n[f+1]=n[f+1-m],n[f+2]=n[f+2-m],n[f+3]=n[f+3-m];f=V}}t.l=v,t.p=E,t.b=f,v&&(p=1,t.m=z,t.d=g,t.n=D)}while(!p);return f==n.length?n:mr(n,0,f)};var zr=new s(0);var Ar=function(r){if(r[0]!=31||r[1]!=139||r[2]!=8)throw"invalid gzip data";var n=r[3],t=10;n&4&&(t+=r[10]|(r[11]<<8)+2);for(var i=(n>>3&1)+(n>>4&1);i>0;i-=!r[t++]);return t+(n&2)},Ur=function(r){var n=r.length;return(r[n-4]|r[n-3]<<8|r[n-2]<<16|r[n-1]<<24)>>>0};function or(r,n){return xr(r.subarray(Ar(r),-8),n||new s(Ur(r)))}var Dr=typeof TextDecoder<"u"&&new TextDecoder,Mr=0;try{Dr.decode(zr,{stream:true}),Mr=1}catch{}window.fylDecompress=or})();/*! Bundled license information:
+
+three/examples/jsm/libs/fflate.module.js:
+  (*!
+  fflate - fast JavaScript compression/decompression
+  <https://101arrowz.github.io/fflate>
+  Licensed under MIT. https://github.com/101arrowz/fflate/blob/master/LICENSE
+  version 0.6.9
+  *)
+*/return new TextDecoder().decode(window.fylDecompress(packed))}let fylQuick=false,fylIntroEnded=false;const fylGate=(()=>{const form=$("entry"),pw=$("pw"),button=$("enter"),retry=$("netAgain"),fast=$("fast"),note=$("status"),meter=$("fylMeter"),bar=$("fylFill");const ids=["site","home"],total=ids.reduce((sum,k)=>sum+fylFiles[k].len,0);let busy=false,startup=null,last="idle",intent=false,watch=0;let parts={},stage={},seen={};try{fast.checked=localStorage.getItem("fyl.directHome.v1")==="1"}catch{}function label(){$("fylMode").textContent=fast.checked?"进入后可手动播放音乐":"进入后自动播放伴奏　♪"}fast.onchange=label;label();function show(state,text,ratio=0,again=false){if(!$("lock"))return;if(state==="ready"&&busy)return;last=state;$("fylInfo").dataset.state=state;if(note.textContent!==text)note.textContent=text;retry.hidden=state!=="error"&&!again;meter.hidden=state!=="loading";bar.style.width=Math.floor(ratio*100)+"%"}function working(value){busy=value;button.disabled=value;button.textContent=value?"正在进入…":"进入宇宙　→";pw.readOnly=value;fast.disabled=value;form.setAttribute("aria-busy",String(value))}function problem(e){const msg={corrupt:"文件校验失败，请重新连接。",missing:"找不到入口文件，请确认更新包已完整上传。",launch:"首页无法启动，请刷新页面。"};show(e.message==="launch"?"info":"error",msg[e.message]||"连接中断，可换用手机热点再试。")}function stalled(k){return stage[k]==="load"&&performance.now()-seen[k]>4400&&fylRequests.has(k)}function progress(){const portion=(parts.site+parts.home)/total,percent=Math.floor(portion*100)+"%";const offline2=ids.some(k=>stage[k]==="offline"),slow=ids.some(stalled);const line=offline2?"已离线，联网后自动继续":slow?"网络较慢，正在等待数据":ids.some(k=>stage[k]==="retry")?"连接中断，正在重试":portion===1?"正在检查首页":busy?"下载完成后自动验证":"正在加载，可先输入密码";show("loading",line+"　"+percent,portion,offline2||slow)}function prepare(){if(startup)return startup;const stamp=performance.now();parts={site:0,home:0};stage={};seen={};const jobs=ids.map(id=>fylLoad(id,(n,kind)=>{parts[id]=n;stage[id]=kind;seen[id]=performance.now();progress()}).then(b=>{stage[id]="ok";return b},e=>{stage[id]="fail";throw e}));watch=setInterval(progress,900);startup=Promise.allSettled(jobs).then(async results=>{clearInterval(watch);const failure=results.find(r=>r.status==="rejected");if(failure)throw failure.reason;try{const contents=await unpack(results[1].value);const script=document.createElement("script");script.textContent=contents;document.body.appendChild(script);script.remove();if(!window.fylHomeOK||typeof fylEnterSite!=="function")throw Error("launch")}catch{throw Error("launch")}fylSiteDelay=performance.now()-stamp;show("ready",pw.value?"可以进入了":"入口已就绪，请输入密码");return results[0].value}).catch(e=>{clearInterval(watch);startup=null;problem(e);throw e});return startup}function local(){if(location.protocol==="file:"){show("info","这是网站更新文件。本地演示请打开完整离线版。");return true}if(!window.crypto?.subtle||!window.isSecureContext){show("info","请用 HTTPS 打开 www.fyluniverse.com");return true}return false}function prefetch(){if(!local())prepare().catch(()=>{})}function reconnect(){if(last==="loading"){for(const id of ids){const j=fylRequests.get(id);if(j?.wake)j.wake();else if(j&&stalled(id)){seen[id]=performance.now();j.ctrl?.abort()}}progress();return}if(busy||last!=="error")return;if(intent&&pw.value)submit();else prefetch()}function online(){if(last==="error"&&$("lock"))reconnect()}function offline(){if(last!=="loading"||!$("lock"))return;for(const id of ids){const j=fylRequests.get(id);if(j&&stage[id]!=="ok"&&parts[id]<fylFiles[id].len)j.ctrl?.abort()}}function submit(){if(typeof form.requestSubmit==="function")form.requestSubmit();else button.click()}window.addEventListener("online",online);window.addEventListener("offline",offline);retry.textContent="重新连接";retry.onclick=reconnect;pw.addEventListener("input",()=>{intent=false;if(last==="wrong"){pw.removeAttribute("aria-invalid");show("ready","重新输入后即可进入。")}});form.onsubmit=async ev=>{ev.preventDefault();if(busy||local())return;if(!pw.value){pw.focus();return}intent=true;working(true);pw.removeAttribute("aria-invalid");for(const a of[cueAudio,voiceAudio,gameVox,gameFX,bed])try{prime(a)}catch{}let raw;if(last==="loading")progress();try{raw=await prepare()}catch{working(false);return}intent=false;show("check","正在验证密码…");let payload,step="derive";try{const pass=await crypto.subtle.importKey("raw",enc.encode(pw.value),"PBKDF2",false,["deriveKey"]);const candidate=await crypto.subtle.deriveKey({name:"PBKDF2",salt:from64("JLw+0Fehtclm52RkQKI3CeFs"),iterations:6e5,hash:"SHA-256"},pass,{name:"AES-GCM",length:256},false,["decrypt"]);step="auth";raw=raw.subarray(0,84711);const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12),additionalData:enc.encode("app")},candidate,raw.subarray(12));step="render";payload=JSON.parse(new TextDecoder().decode(clear));key=candidate}catch(e){working(false);if(step==="auth"&&e.name==="OperationError"){show("wrong","密码不正确，请检查大小写后再试。");pw.setAttribute("aria-invalid","true");pw.focus();pw.select()}else show("info","浏览器无法完成验证，请刷新页面后重试。");return}window.removeEventListener("online",online);window.removeEventListener("offline",offline);fylQuick=fast.checked;pw.value="";try{localStorage.setItem("fyl.directHome.v1",fylQuick?"1":"0")}catch{}show("check","正在打开首页…");try{fylEnterSite(payload)}catch(e){if($("lock")){working(false);show("info","页面未能打开。请刷新页面后再试。")}else{const el=document.createElement("button");el.textContent="页面未能完整打开，点这里刷新";el.style.cssText="position:fixed;bottom:18px;left:10%;z-index:999999;color:white;background:#14473c;padding:16px;border-radius:16px";el.onclick=()=>location.reload();document.body.append(el)}console.error(e)}};window.fylBooted=true;button.disabled=false;prefetch();return{submit(){if(!busy)submit()}}})();
+</script>
+<script id="fyl-intro-speed">
+(() => {
+  const mode = new URLSearchParams(location.search).get("start");
+  const fast = document.getElementById("fast");
+  const pw = document.getElementById("pw");
+  if (!fast || !pw || !window.fylBooted ||
+      !["auto","show","quick"].includes(mode)) return;
+  fast.checked = mode === "quick";
+  fast.dispatchEvent(new Event("change"));
+  if (fast.checked) return;
+
+  async function warm() {
+    if (fast.checked || navigator.connection?.saveData) return;
+    try {
+      await Promise.all([fylLoad("site"), fylLoad("home")]);
+      if (!fast.checked && pw.isConnected && !pw.readOnly)
+        await fylLoad("music");
+    } catch {}
+  }
+  pw.addEventListener("focus", warm, {once:true});
+  fast.addEventListener("change", () => {
+    if (fast.checked) fylStop("music");
+    else warm();
+  });
+
+  if (mode !== "auto") return;
+  const observer = new MutationObserver(() => {
+    const track = document.getElementById("fylTrack");
+    if (!track && pw.isConnected) return;
+    observer.disconnect();
+    if (!track || fast.checked) return;
+    setTimeout(() => {
+      if (track.value < 90 && track.closest("#intro.fylWaiting"))
+        document.getElementById("fylDirect")?.click();
+    }, 6000);
+  });
+  observer.observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body></html>
